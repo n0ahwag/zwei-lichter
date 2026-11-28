@@ -7,7 +7,7 @@
   const KB = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'];
 
   // ---------- 1: Wordle ----------
-  DOORS[1] = {
+  DOORS.wordle = {
     title: 'Schneeflocken-Wordle', icon: '❄️', mode: 'shared',
     intro: `Der erste Dezember! Der Schnee hat ein Wort aus fünf Buchstaben unter sich begraben.
       Ihr habt <b>6 Versuche</b>. Nach jedem Versuch färben sich die Felder: <span class="wl g">grün</span> = richtiger Buchstabe am richtigen Platz,
@@ -56,7 +56,7 @@
     ['Brennt am Adventskranz', 5, 3], ['Hier studiert Noah gerade', 8, 2], ['Lauris schwarzes Auto ist ein …', 8, 0],
     ['Klassischer Weihnachtsbaum', 5, 0], ['Euer Frühstück im Café in Valencia', 9, 0], ['Geheimer Geschenkebringer im Freundeskreis', 7, 4],
     ['Hier wart ihr an einem Dienstag spazieren', 12, 2], ['Zieht den Schlitten des Weihnachtsmanns', 7, 0], ['Lauris Stadt', 9, 3]];
-  DOORS[2] = {
+  DOORS.kreuz = {
     title: 'Das Tannen-Kreuzworträtsel', icon: '✏️', mode: 'split',
     intro: `Ein Kreuzworträtsel voller Weihnachten und voller euch. <b>Noah</b> hat die Fragen mit ungeraden Nummern, <b>Lauri</b> die mit geraden.
       Tragt die Wörter gemeinsam ein. Die <span class="goldtxt">goldene Spalte</span> verrät von oben nach unten das Lösungswort.`,
@@ -87,80 +87,35 @@
     }
   };
 
-  // ---------- 3: Lichterkette (Simon) ----------
-  const COL = { rot: '#ff4b5c', gruen: '#46d17a', gold: '#ffd25a', blau: '#5aa8ff', weiss: '#f4f7ff' };
-  const COLN = { rot: 'Rot', gruen: 'Grün', gold: 'Gold', blau: 'Blau', weiss: 'Weiß' };
-  const ROUNDS = [4, 6, 8];
-  DOORS[3] = {
-    title: 'Die flackernde Lichterkette', icon: '💡', mode: 'split',
-    intro: `Die Lichterkette am Fenster blinkt eine geheime Reihenfolge. Nur <b>Lauri</b> sieht sie. Nur <b>Noah</b> hat die Schalter.
-      Lauri sagt die Farben an, Noah drückt sie nach. Drei Runden, und jede wird länger.`,
-    render(api) {
-      const seq = api.sec, keys = Object.keys(COL);
-      const round = () => api.get('^round', 0);
-      const bulb = (k, id) => `<svg viewBox="0 0 40 60" class="bulb" data-c="${k}" ${id ? `id="${id}"` : ''}><rect x="14" y="2" width="12" height="10" rx="2" fill="#3b3b44"/><path d="M20,12 C6,16 6,40 20,56 C34,40 34,16 20,12 Z" fill="${COL[k]}"/></svg>`;
-      if (api.isLauri) {
-        api.el.innerHTML = `<div class="simon"><div class="wire"></div><div class="chain">${keys.map(k => bulb(k)).join('')}</div>
-          <p class="center"><button class="btn gold" id="play">▶ Runde <span id="rn"></span> abspielen</button></p>
-          <p class="center small muted" id="prog"></p></div>`;
-        const chain = api.$$('.chain .bulb', api.el);
-        let playing = false;
-        api.$('#play', api.el).onclick = () => {
-          if (playing) return; playing = true;
-          const len = ROUNDS[Math.min(round(), 2)];
-          seq.slice(0, len).forEach((c, i) => {
-            api.later(() => { const b = chain.find(x => x.dataset.c === c); b.classList.add('on'); api.tone(400 + keys.indexOf(c) * 120, 0.35); api.later(() => b.classList.remove('on'), 550); }, 500 + i * 800);
-          });
-          api.later(() => { playing = false; }, 600 + len * 800);
-        };
-        const upd = () => { api.$('#rn', api.el).textContent = Math.min(round() + 1, 3) + ' von 3'; const inp = api.get('in', []) || []; api.$('#prog', api.el).innerHTML = `Noah hat schon ${inp.length} von ${ROUNDS[Math.min(round(), 2)]} gedrückt ${'●'.repeat(inp.length)}`; };
-        api.on((k, v) => { if (k === 'press' && v) { const b = chain.find(x => x.dataset.c === v.c); if (b) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); } } upd(); });
-        upd();
-      } else {
-        api.el.innerHTML = `<div class="simon"><p class="center small muted">Deine Schalter (Lauri sieht, was du drückst):</p><div class="chain pads">${keys.map(k => `<button class="pad" data-c="${k}" aria-label="${COLN[k]}">${bulb(k)}<span>${COLN[k]}</span></button>`).join('')}</div>
-          <p class="center" id="st"></p></div>`;
-        const upd = () => { const inp = api.get('in', []) || []; api.$('#st', api.el).innerHTML = `Runde ${Math.min(round() + 1, 3)} von 3 · ${inp.length} von ${ROUNDS[Math.min(round(), 2)]} gedrückt`; };
-        api.$$('.pad', api.el).forEach(b => b.onclick = () => {
-          if (round() >= 3) return;
-          const c = b.dataset.c; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 250);
-          api.tone(400 + keys.indexOf(c) * 120, 0.3);
-          api.set('press', { c, t: Math.random() });
-          const inp = (api.get('in', []) || []).concat([c]);
-          const r = round(), len = ROUNDS[r];
-          if (seq[inp.length - 1] !== c) { api.sndBad(); api.set('in', []); api.toast('Falsche Farbe! Die Runde beginnt von vorn.'); }
-          else if (inp.length === len) {
-            api.set('in', []); api.set('^round', r + 1); api.sndOk();
-            if (r + 1 >= 3) api.solve(); else api.toast(`Runde ${r + 1} geschafft! Lauri spielt jetzt Runde ${r + 2} ab.`);
-          } else api.set('in', inp);
-          upd();
-        });
-        api.on(upd); upd();
-      }
-    }
-  };
-
   // ---------- 4: Omas Rezept ----------
-  DOORS[4] = {
+  DOORS.rezept = {
     title: 'Omas Vanillekipferl', icon: '🍪', mode: 'split',
-    intro: `Weihnachtsbäckerei! <b>Lauri</b> hat Omas altes Rezept, aber Oma hat nie in Gramm gemessen. <b>Noah</b> hat die Umrechnungstabelle aus Omas Küche.
-      Wie viel Gramm Teig braucht ihr <b>insgesamt</b>?`,
+    intro: `Noah ist in Frankfurt, also wird heute <b>zusammen gebacken</b>! 🍪 Ihr habt Omas altes Rezept, aber Oma hat nie in Gramm gemessen.
+      Zum Glück hängt ihre Umrechnungstabelle noch in der Küche. Wie viel Gramm Teig braucht ihr <b>insgesamt</b>?
+      Wenn ihr es gelöst habt, bekommt ihr das fertige Rezept, und dann ab an den Ofen!`,
     render(api) {
-      api.el.innerHTML = (api.isLauri ? `<div class="paper recipe"><h3>Omas Vanillekipferl</h3><div class="small">(reicht für 20 Kipferl)</div><ul>
-          <li>2 Tassen Mehl</li><li>1 Becher Butter</li><li>3 Hände gemahlene Mandeln</li><li>6 Löffel Zucker</li><li>2 Päckchen Vanillezucker</li><li>1 Prise Salz</li></ul>
-          <p class="hand">Dieses Jahr backen wir <b>30 Kipferl</b>: 15 für Frankfurt und 15 für Alicante! 💛</p></div>`
-        : `<div class="paper table"><h3>Omas Küchentabelle</h3><table>
+      const recipe = `<div class="paper recipe"><h3>Omas Vanillekipferl</h3><div class="small">(reicht für 20 Kipferl)</div><ul>
+          <li>3 Tassen Mehl</li><li>1 Becher Butter</li><li>3 Hände gemahlene Mandeln</li><li>5 Löffel Zucker</li><li>2 Päckchen Vanillezucker</li><li>1 Prise Salz</li></ul>
+          <p class="hand">Heute backen wir <b>30 Kipferl</b>, zu zweit! 💛</p></div>`;
+      const table = `<div class="paper table"><h3>Omas Küchentabelle</h3><table>
           <tr><td>1 Tasse Mehl</td><td>125 g</td></tr><tr><td>1 Tasse Zucker</td><td>200 g</td></tr>
           <tr><td>1 Becher Butter</td><td>250 g</td></tr><tr><td>1 Becher Sahne</td><td>200 g</td></tr>
           <tr><td>1 Hand Mandeln</td><td>30 g</td></tr><tr><td>1 Hand Haselnüsse</td><td>40 g</td></tr>
           <tr><td>1 Löffel Zucker</td><td>15 g</td></tr><tr><td>1 Löffel Mehl</td><td>10 g</td></tr>
           <tr><td>1 Päckchen Vanillezucker</td><td>8 g</td></tr><tr><td>1 Päckchen Backpulver</td><td>15 g</td></tr>
-          <tr><td>1 Prise</td><td>zählt nicht</td></tr></table></div>`) + '<div id="ans"></div>';
+          <tr><td>1 Prise</td><td>zählt nicht</td></tr></table></div>`;
+      api.el.innerHTML = (api.duo ? `<div class="two">${recipe}${table}</div>` : api.isLauri ? recipe : table) + '<div id="ans"></div><div id="bake"></div>';
       api.answer(api.$('#ans', api.el), 'Gramm insgesamt');
+      const bake = () => { const bx = api.$('#bake', api.el); if (!bx || !document.body.contains(bx) || window.Net.get('solved/' + api.n, 0) < 1) return; bx.innerHTML = `<div class="paper recipe bakecard"><h3>Euer Rezept für 30 Kipferl</h3><ul>
+          <li>375 g Mehl</li><li>375 g kalte Butter</li><li>135 g gemahlene Mandeln</li><li>75 g Zucker</li><li>3 Päckchen Vanillezucker (+ extra zum Wälzen)</li><li>1 Prise Salz</li></ul>
+          <ol class="steps"><li>Alles schnell zu einem glatten Teig kneten.</li><li>In Folie gewickelt 30 Minuten kalt stellen.</li><li>Kleine Rollen formen und zu Hörnchen biegen.</li>
+          <li>Bei 175 °C Ober-/Unterhitze ca. 10–12 Minuten backen, bis die Spitzen leicht golden sind.</li><li>Noch warm in Vanillezucker (mit Puderzucker gemischt) wälzen. Guten Appetit! 💛</li></ol></div>`; };
+      window.Net.on((k) => { if (k === 'solved/' + api.n) bake(); }); bake();
     }
   };
 
   // ---------- 5: Geschenke-Logik ----------
-  DOORS[5] = {
+  DOORS.logik = {
     title: 'Vier Pakete unterm Baum', icon: '🎁', mode: 'split',
     intro: `Unter dem Baum liegen vier Pakete nebeneinander: für <b>Luis, Papa, Oma und Lauri</b>, eingepackt in <b>rot, grün, gold und blau</b>.
       Drin sind ein <b>Schal, ein Buch, eine Kerze und ein Puzzle</b>. Jeder von euch kennt nur die Hälfte der Hinweise.
@@ -192,10 +147,10 @@
     <text x="225" y="190" text-anchor="middle" font-family="Playfair Display,serif" font-size="30" font-weight="800" fill="#fff">5</text>
     <text x="225" y="212" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#fff">Monate</text>
     <text x="150" y="285" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#7d1424">6.12. · Lauri &amp; Noah</text>`;
-  DOORS[6] = {
+  DOORS.slider = {
     title: 'Der Nikolausstiefel', icon: '👢', mode: 'shared',
-    intro: `Heute ist Nikolaus, und es ist euer <b>5-Monats-Tag</b>! 🎉 Jemand hat das Bild in Stücke geschnitten.
-      Schiebt die Teile zurück an ihren Platz: Tippt auf ein Teil neben der Lücke. Ihr könnt beide schieben.`,
+    intro: `Heute ist Nikolaus, und es ist euer <b>5-Monats-Tag</b>! 🎉 Und das Beste: Ihr seid zusammen in Frankfurt!
+      Jemand hat euer Bild in Stücke geschnitten. Schiebt die Teile zurück an ihren Platz: Tippt auf ein Teil neben der Lücke.`,
     render(api) {
       const start = (() => { let s = 6; const r = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s; }; let t = [1, 2, 3, 4, 5, 6, 7, 8, 0], prev = -1; for (let i = 0; i < 80; i++) { const z = t.indexOf(0); const nb = [z - 3, z + 3, z % 3 ? z - 1 : -1, z % 3 < 2 ? z + 1 : -1].filter(x => x >= 0 && x < 9 && x !== prev); const m = nb[r() % nb.length]; prev = z; [t[z], t[m]] = [t[m], t[z]]; } return t; })();
       const get = () => api.get('tiles', start);
@@ -221,27 +176,32 @@
   // ---------- 7: Glockenspiel ----------
   const NOTES = [['C', 261.63], ['D', 293.66], ['E', 329.63], ['F', 349.23], ['G', 392.0], ['A', 440.0], ['H', 493.88], ['C′', 523.25]];
   const BARCOL = ['#ff5a6e', '#ff9b45', '#ffd25a', '#7ad66a', '#4fc3c8', '#5a8dff', '#9b6bff', '#ff6fc0'];
-  DOORS[7] = {
+  DOORS.glocke = {
     title: 'Das Glockenspiel', icon: '🎶', mode: 'split',
-    intro: `Auf dem Weihnachtsmarkt steht ein altes Glockenspiel. <b>Lauri</b> hat das Notenblatt, <b>Noah</b> das Glockenspiel.
+    intro: `Auf dem Tisch steht ein altes Glockenspiel. Einer von euch liest das Notenblatt vor, der andere spielt.
       Spielt die Melodie richtig und ihr hört, welches Lied es ist. (Ton an! 🔊)`,
     render(api) {
       const seq = api.sec;
-      if (api.isLauri) {
+      const parts = [];
+      if (api.isLauri || api.duo) {
         const step = { C: -2, D: -1, E: 0, F: 1, G: 2 };
         const notes = seq.map((n, i) => { const x = 70 + i * 40 + (i >= 3 ? 14 : 0) + (i >= 6 ? 14 : 0); const y = 100 - step[n] * 7; return `${n === 'C' ? `<line x1="${x - 13}" x2="${x + 13}" y1="114" y2="114" stroke="#222" stroke-width="2"/>` : ''}<ellipse cx="${x}" cy="${y}" rx="8.5" ry="6.5" fill="#222" transform="rotate(-20 ${x} ${y})"/><line x1="${x + 7.5}" y1="${y - 2}" x2="${x + 7.5}" y2="${y - 42}" stroke="#222" stroke-width="2"/>`; }).join('');
-        api.el.innerHTML = `<div class="paper sheet"><svg viewBox="0 0 560 140" class="staff">${[0, 1, 2, 3, 4].map(i => `<line x1="10" x2="550" y1="${100 - i * 14}" y2="${100 - i * 14}" stroke="#222" stroke-width="1.5"/>`).join('')}
+        parts.push(`<div class="paper sheet"><svg viewBox="0 0 560 140" class="staff">${[0, 1, 2, 3, 4].map(i => `<line x1="10" x2="550" y1="${100 - i * 14}" y2="${100 - i * 14}" stroke="#222" stroke-width="1.5"/>`).join('')}
           <text x="14" y="104" font-size="72" font-family="serif" fill="#222">𝄞</text>
           <line x1="${70 + 3 * 40 - 6}" x2="${70 + 3 * 40 - 6}" y1="44" y2="100" stroke="#222" stroke-width="1.5"/><line x1="${70 + 6 * 40 + 8}" x2="${70 + 6 * 40 + 8}" y1="44" y2="100" stroke="#222" stroke-width="1.5"/>
           ${notes}</svg></div>
           <div class="paper note"><b>Spickzettel</b> (die Linien von unten nach oben):<br>
           Unterste Linie = <b>E</b> · Zwischenraum darüber = <b>F</b> · 2. Linie = <b>G</b> · darüber A, H, C …<br>
           Direkt <i>unter</i> der untersten Linie = <b>D</b> · auf einer kleinen Hilfslinie darunter = <b>C</b></div>
-          <p class="small muted center" id="heard">Wenn Noah spielt, hörst und siehst du es hier: <span id="last"></span></p>`;
+          ${api.duo ? '' : '<p class="small muted center" id="heard">Wenn Noah spielt, hörst und siehst du es hier: <span id="last"></span></p>'}`);
+      }
+      if (api.isNoah || api.duo) parts.push(`<div class="xylo">${NOTES.map((n, i) => `<button class="bar" data-i="${i}" style="background:${BARCOL[i]};height:${200 - i * 12}px">${n[0]}</button>`).join('')}</div>
+          <p class="center small muted">Gespielt: <span id="pl"></span></p><p class="center"><button class="btn ghost small" id="clr">Von vorn</button></p>`);
+      api.el.innerHTML = parts.join('');
+      if (api.isLauri && !api.duo) {
         api.on((k, v) => { if (k === 'tap' && v && v.by !== api.me) { const n = NOTES[v.i]; api.tone(n[1] * 2, 0.6, 'sine', 0.12); const s = api.$('#last', api.el); s.innerHTML += `<b style="color:${BARCOL[v.i]}">${n[0]}</b> `; if (s.children.length > 14) s.removeChild(s.firstChild); } });
-      } else {
-        api.el.innerHTML = `<div class="xylo">${NOTES.map((n, i) => `<button class="bar" data-i="${i}" style="background:${BARCOL[i]};height:${200 - i * 12}px">${n[0]}</button>`).join('')}</div>
-          <p class="center small muted">Gespielt: <span id="pl"></span></p><p class="center"><button class="btn ghost small" id="clr">Von vorn</button></p>`;
+      }
+      if (api.isNoah || api.duo) {
         let played = [];
         const pl = api.$('#pl', api.el);
         api.$$('.bar', api.el).forEach(b => b.onclick = () => {
@@ -259,34 +219,8 @@
     }
   };
 
-  // ---------- 8: Symbol-Sudoku ----------
-  const SYM = ['', '⭐', '❄️', '🔔', '🎁', '🌲', '🕯️'];
-  DOORS[8] = {
-    title: 'Das Sterne-Sudoku', icon: '⭐', mode: 'split',
-    intro: `Ein Sudoku mit sechs Weihnachtssymbolen. In jeder Zeile, jeder Spalte und jedem umrandeten 2×3-Feld kommt jedes Symbol genau einmal vor.
-      Jeder von euch sieht nur <b>die Hälfte</b> der vorgegebenen Symbole. Alles, was ihr eintragt, sieht der andere sofort.`,
-    render(api) {
-      const mineG = {}, allG = {};
-      (api.isNoah ? L.d8.noah : L.d8.lauri).forEach(([i, v]) => { mineG[i] = v; });
-      L.d8.noah.concat(L.d8.lauri).forEach(([i, v]) => { allG[i] = v; });
-      let sel = -1;
-      api.el.innerHTML = `<div class="sudoku"></div><div class="palette">${SYM.map((s, v) => `<button data-v="${v}">${v ? s : '⌫'}</button>`).join('')}</div><p class="small muted center">Feld antippen, dann Symbol wählen.</p><div id="auto"></div>`;
-      const grid = api.$('.sudoku', api.el);
-      const val = i => mineG[i] || api.get('c' + i, 0);
-      function draw() {
-        grid.innerHTML = [...Array(36).keys()].map(i => { const r = Math.floor(i / 6), c = i % 6; return `<button class="sc ${mineG[i] ? 'given' : ''} ${i === sel ? 'sel' : ''} ${c === 2 ? 'br' : ''} ${r % 2 === 1 && r < 5 ? 'bb' : ''}" data-i="${i}">${SYM[val(i)] || ''}</button>`; }).join('');
-        const full = [...Array(36).keys()].map(i => allG[i] || api.get('c' + i, 0)).join('');
-        if (full === api.sec) api.solve();
-      }
-      grid.addEventListener('click', e => { const b = e.target.closest('.sc'); if (!b || mineG[b.dataset.i]) return; sel = +b.dataset.i; draw(); });
-      api.$('.palette', api.el).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || sel < 0) return; api.set('c' + sel, +b.dataset.v); api.tone(500 + +b.dataset.v * 60, 0.1); draw(); });
-      api.on(draw); draw();
-      api.autoButton(api.$('#auto', api.el), 'Automatisch lösen', () => { for (let i = 0; i < 36; i++) if (!allG[i]) api.set('c' + i, +api.sec[i]); for (let i = 0; i < 36; i++) if (allG[i] && !mineG[i]) api.set('c' + i, allG[i]); draw(); });
-    }
-  };
-
   // ---------- 9: Geheimbrief (Caesar) ----------
-  DOORS[9] = {
+  DOORS.caesar = {
     title: 'Knecht Ruprechts Geheimbrief', icon: '📜', mode: 'split',
     intro: `Knecht Ruprecht hat einen Brief geschickt, aber er ist verschlüsselt! <b>Lauri</b> hat den Brief, <b>Noah</b> die Entschlüsselungsscheibe.`,
     render(api) {
@@ -337,7 +271,7 @@
       <!-- Teller mit Plätzchen -->
       <ellipse cx="52" cy="270" rx="34" ry="9" fill="#e8e8f0"/>${[0, 1, 2, 3].filter(i => a || i !== 2).map(i => `<circle cx="${32 + i * 13}" cy="266" r="6" fill="#c8894a"/>`).join('')}`;
   }
-  DOORS[10] = {
+  DOORS.diff = {
     title: 'Finde die Unterschiede', icon: '🔍', mode: 'split',
     intro: `Ihr habt beide ein Foto vom selben Wohnzimmer, aber es sind <b>6 Unterschiede</b> drin. Ihr seht nur euer eigenes Bild!
       Beschreibt euch gegenseitig, was ihr seht, und tippt auf die Stellen, die anders sind.`,
@@ -361,7 +295,7 @@
   };
 
   // ---------- 11: Lichterkette verlegen (Rohre) ----------
-  DOORS[11] = {
+  DOORS.pipes = {
     title: 'Die Lichterkette verlegen', icon: '🔌', mode: 'shared',
     intro: `Der Baum soll leuchten! Verbindet den <b>Stecker</b> links mit dem <b>Baum</b> rechts. Tippt auf ein Kabelstück, um es zu drehen.
       Leuchtende Stücke sind schon mit dem Strom verbunden. Ihr könnt beide drehen.`,
@@ -395,7 +329,7 @@
   };
 
   // ---------- 12: Labyrinth im Schneesturm ----------
-  DOORS[12] = {
+  DOORS.maze = {
     title: 'Schneesturm auf dem Weihnachtsmarkt', icon: '🦌', mode: 'split',
     intro: `Ein kleines Rentier hat sich im Schneesturm auf dem Weihnachtsmarkt verlaufen und will zum <b>Glühweinstand</b> 🍷.
       <b>Lauri</b> sieht den ganzen Plan. <b>Noah</b> steuert das Rentier, sieht aber im Schneesturm nur die Felder direkt um sich herum.`,

@@ -1,6 +1,6 @@
 # 🕯️ Zwei Lichter
 
-Ein Online-Adventskalender für zwei: für Lauri & Noah, Frankfurt ✦ Alicante.
+Ein Adventskalender für zwei: für Lauri & Noah, Advent 2026.
 
 24 Türchen, hinter jedem ein anderes Rätsel: Wordle, Kreuzworträtsel, Sudoku, Labyrinth, Memory, Pictionary und vieles mehr.
 Jedes gelöste Türchen hängt eine Kugel mit einem Buchstaben an euren Baum. An Heiligabend ergeben alle Kugeln zusammen eine Botschaft.
@@ -13,7 +13,8 @@ Jedes gelöste Türchen hängt eine Kugel mit einem Buchstaben an euren Baum. An
 4. Tippt auf das Türchen des Tages. Wenn einer ein Türchen öffnet, geht der andere automatisch mit.
 
 - Ab dem 1. Dezember geht jeden Tag ein Türchen auf (deutsche Zeit). Verpasste Tage könnt ihr nachholen.
-- Bei vielen Türchen seht ihr **unterschiedliche** Dinge und müsst miteinander reden. Bei manchen spielt ihr gemeinsam dasselbe live.
+- **Fern-Tage** (1.–3. und 9.–17.12.): Ihr seid getrennt, telefoniert und seht oft **unterschiedliche** Dinge, müsst also miteinander reden.
+- **Zusammen-Tage** 🫶 (4.–8. und ab 18.12.): Ihr sitzt nebeneinander in Frankfurt. Ein Gerät reicht. Am 4.12. wird echt gebacken, am 5.12. geht's auf den Weihnachtsmarkt.
 - Für jedes Rätsel gibt es drei Tipps: zwei Hinweise und die Lösung. Tipps sehen immer beide.
 - Über ☰ könnt ihr ein Rätsel neu starten oder den Spieler wechseln.
 

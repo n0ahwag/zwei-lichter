@@ -16,7 +16,7 @@
 
   // ---------- 13: Wunschzettel-Anagramme ----------
   const MARK13 = [2, 1, 5, 1, 4, 1];
-  DOORS[13] = {
+  DOORS.anagramm = {
     title: 'Der verwirbelte Wunschzettel', icon: '📝', mode: 'split',
     intro: `Ein Windstoß hat den Wunschzettel durcheinandergewirbelt! Jedes Wort ist ein Weihnachtswort mit vertauschten Buchstaben.
       <b>Noah</b> kennt die Buchstaben der Wörter 1, 3 und 5, <b>Lauri</b> die von 2, 4 und 6. Die <span class="goldtxt">goldenen Kästchen</span> ergeben von oben nach unten das Lösungswort.`,
@@ -43,7 +43,7 @@
 
   // ---------- 14: Emoji-Lieder ----------
   const REB = ['⭕ + 🌲', '🤫 + 🌙', '🔴 👃 🦌', '🔔 + 🎸🤘', '🎄 🎁❤️ … 💔', '😊 🎄 🇪🇸', '🌅 ➡️ 🚶 🎅', '❄️ ❄️ ❄️ 🙏'];
-  DOORS[14] = {
+  DOORS.rebus = {
     title: 'Die Emoji-Weihnachtslieder', icon: '🎵', mode: 'split',
     intro: `Acht Weihnachtslieder, versteckt in Emojis. <b>Noah</b> sieht die Rätsel 1, 3, 5, 7, <b>Lauri</b> die Rätsel 2, 4, 6, 8.
       Schreibt die Liedtitel in die Felder. Ein grüner Haken zeigt, dass ein Titel stimmt.`,
@@ -55,15 +55,15 @@
         <p class="center" id="rc"></p><div id="auto"></div>`;
       const check = () => { let c = 0; api.$$('.rrow input', api.el).forEach(inp => { const i = +inp.dataset.i, g = ok(i, inp.value); if (g) c++; api.$(`.ok[data-i="${i}"]`, api.el).textContent = g ? '✅' : ''; }); api.$('#rc', api.el).innerHTML = `<b>${c} von 8</b> Liedern erkannt`; if (c === 8) api.solve(); };
       api.$$('.rrow input', api.el).forEach(inp => syncInput(api, inp, 'a' + inp.dataset.i, check));
-      api.autoButton(api.$('#auto', api.el), 'Auflösung eintragen', () => { api.D.d14full.forEach((t, i) => { api.set('a' + i, t); api.$(`.rrow input[data-i="${i}"]`, api.el).value = t; }); check(); });
+      api.autoButton(api.$('#auto', api.el), 'Auflösung eintragen', () => { api.D.p.rebusFull.forEach((t, i) => { api.set('a' + i, t); api.$(`.rrow input[data-i="${i}"]`, api.el).value = t; }); check(); });
     }
   };
 
   // ---------- 15: Nonogramm ----------
-  DOORS[15] = {
+  DOORS.nono = {
     title: 'Das Pixel-Geheimnis', icon: '🧩', mode: 'split',
     intro: `Ein Bilderrätsel (Nonogramm). Die Zahlen sagen, wie viele Kästchen in dieser Zeile oder Spalte <b>hintereinander</b> ausgemalt sind.
-      Zwischen zwei Blöcken ist immer mindestens ein leeres Kästchen. <b>Noah</b> sieht nur die Zahlen der Zeilen, <b>Lauri</b> nur die der Spalten.`,
+      Zwischen zwei Blöcken ist immer mindestens ein leeres Kästchen. Kleiner Tipp für zu zweit: Einer kümmert sich um die Zeilen, der andere um die Spalten.`,
     render(api) {
       const { N, rows, cols } = L.d15;
       let mode = 1;
@@ -73,9 +73,9 @@
       const cell = i => api.get('c' + i, 0);
       function draw() {
         let s = '<div class="nc corner"></div>';
-        for (let c = 0; c < N; c++) s += `<div class="nc ch">${api.isLauri ? cols[c].join('<br>') : '?'}</div>`;
+        for (let c = 0; c < N; c++) s += `<div class="nc ch">${api.isLauri || api.duo ? cols[c].join('<br>') : '?'}</div>`;
         for (let r = 0; r < N; r++) {
-          s += `<div class="nc rh">${api.isNoah ? rows[r].join(' ') : '?'}</div>`;
+          s += `<div class="nc rh">${api.isNoah || api.duo ? rows[r].join(' ') : '?'}</div>`;
           for (let c = 0; c < N; c++) { const i = r * N + c, v = cell(i); s += `<button class="nc cell ${v === 1 ? 'f' : v === 2 ? 'x' : ''} ${c % 5 === 4 ? 'br' : ''} ${r % 5 === 4 ? 'bb' : ''}" data-i="${i}"></button>`; }
         }
         box.innerHTML = s;
@@ -94,7 +94,7 @@
   // ---------- 16: Erinnerungs-Memory ----------
   const PAIRS = [['🏖️', 'Beachplatz', '🏐', 'Volleyball, wo alles anfing'], ['♠️', 'Pik Dame', '💃', 'Die erste Clubnacht'], ['🏠', 'Bei Luis', '🍹', 'Vortrinken'], ['🌳', 'Preungesheim', '🚶', 'Spaziergang am Dienstag'],
     ['🏙️', 'Bornheim', '🎱', 'Billard'], ['🏔️', 'Oberursel', '🎳', 'Bowling'], ['🌴', 'Alicante', '📚', 'Auslandssemester'], ['🍊', 'Valencia', '🍳', 'Shakshuka']];
-  DOORS[16] = {
+  DOORS.memory = {
     title: 'Erinnerungs-Memory', icon: '🃏', mode: 'split',
     intro: `Ein Memory mit euren schönsten Erinnerungen! Ein Paar ist immer ein <b>Ort</b> und das, was ihr dort <b>erlebt</b> habt.
       Der Haken: Die Orte kann nur <b>Noah</b> lesen, die Erlebnisse nur <b>Lauri</b>. Deckt abwechselnd zwei Karten auf und sagt an, was ihr seht.`,
@@ -133,52 +133,14 @@
     }
   };
 
-  // ---------- 17: Wortsuche ----------
-  DOORS[17] = {
-    title: 'Buchstabensalat im Schnee', icon: '🔤', mode: 'split',
-    intro: `Im Schnee liegen lauter Buchstaben. <b>Noah</b> hat das Buchstabengitter, <b>Lauri</b> die Liste der versteckten Wörter.
-      Die Wörter stehen waagerecht, senkrecht oder schräg, manche auch rückwärts. Noah markiert ein Wort, indem er auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben tippt.
-      Wenn alle Wörter gefunden sind, bleiben ein paar Buchstaben übrig …`,
-    render(api) {
-      const { N, grid, words } = L.d17; const POS = api.sec;
-      const found = () => POS.filter(p => api.get('w' + p[0], 0));
-      const lineCells = (a, b) => { const ar = Math.floor(a / N), ac = a % N, br = Math.floor(b / N), bc = b % N; const dr = Math.sign(br - ar), dc = Math.sign(bc - ac); const len = Math.max(Math.abs(br - ar), Math.abs(bc - ac)); if (!(ar === br || ac === bc || Math.abs(br - ar) === Math.abs(bc - ac))) return null; return [...Array(len + 1).keys()].map(i => (ar + dr * i) * N + ac + dc * i); };
-      if (api.isNoah) {
-        let first = -1;
-        api.el.innerHTML = `<div class="ws" style="--n:${N}"></div><p class="center" id="wc"></p><div id="ans"></div>`;
-        const box = api.$('.ws', api.el);
-        const draw = () => {
-          const f = found(), used = new Set(); f.forEach(p => lineCells(p[1], p[2]).forEach(c => used.add(c)));
-          const all = f.length === POS.length;
-          box.innerHTML = grid.split('').map((ch, i) => `<button class="wsc ${used.has(i) ? 'u' : ''} ${i === first ? 'sel' : ''} ${all && !used.has(i) ? 'left' : ''}" data-i="${i}">${ch}</button>`).join('');
-          api.$('#wc', api.el).innerHTML = `<b>${f.length} von ${POS.length}</b> Wörtern gefunden${all ? ' · Jetzt die übrigen Buchstaben lesen!' : ''}`;
-        };
-        box.addEventListener('click', e => {
-          const b = e.target.closest('.wsc'); if (!b) return; const i = +b.dataset.i;
-          if (first < 0) { first = i; draw(); return; }
-          const a = first; first = -1;
-          const hit = POS.find(p => (p[1] === a && p[2] === i) || (p[1] === i && p[2] === a));
-          if (hit && !api.get('w' + hit[0], 0)) { api.set('w' + hit[0], 1); api.sndOk(); }
-          else if (!hit) { api.sndBad(); }
-          draw();
-        });
-        api.on(draw); draw();
-      } else {
-        api.el.innerHTML = `<div class="paper note wlist"></div><p class="small muted center">Noah sieht die Liste nicht. Er weiß nur, wie viele er schon gefunden hat.</p><div id="ans"></div>`;
-        const draw = () => { api.$('.wlist', api.el).innerHTML = '<b>Versteckte Wörter:</b><ul>' + words.map(w => `<li class="${api.get('w' + w, 0) ? 'done' : ''}">${w}</li>`).join('') + '</ul>'; };
-        api.on(draw); draw();
-      }
-      api.answer(api.$('#ans', api.el), 'Die übrigen Buchstaben');
-    }
-  };
-
   // ---------- 18: Zeitstrahl ----------
   const EV = [['🏐', 'Beachvolleyball – hier fing alles an'], ['🎲', 'Spieleabend'], ['♠️', 'Mit dem schwarzen Mercedes abgeholt, Nacht im Pik Dame'], ['📱', 'Die ersten Nachrichten auf Instagram'],
     ['🚶', 'Spaziergang in Preungesheim'], ['🎱', 'Billard in Bornheim'], ['🎳', 'Bowling in Oberursel'], ['✈️', 'Abflug nach Alicante'], ['🎁', 'Der Überraschungsbesuch'], ['🍳', 'Wochenende in Valencia']];
-  DOORS[18] = {
+  DOORS.zeit = {
     title: 'Eure Geschichte', icon: '📖', mode: 'split',
-    intro: `Die Seiten eures Geschichtenbuchs sind durcheinandergeraten! Bringt eure Erlebnisse in die <b>richtige Reihenfolge</b>, vom ersten bis zum neuesten.
-      Tippt zwei Karten nacheinander an, um sie zu tauschen. <b>Noah</b> sieht, was auf den Karten steht, <b>Lauri</b> sieht auf jeder Karte einen Buchstaben.`,
+    intro: `Noah ist wieder da! 🎉 Zeit, eure Geschichte bis hierher aufzuschreiben, aber die Seiten sind durcheinandergeraten.
+      Bringt eure Erlebnisse in die <b>richtige Reihenfolge</b>, vom ersten bis zum neuesten. Tippt zwei Karten nacheinander an, um sie zu tauschen.
+      Die Buchstaben auf den Karten verraten euch dann das Lösungswort.`,
     render(api) {
       const start = shuffleS([...Array(10).keys()], 1818);
       let sel = -1;
@@ -186,7 +148,7 @@
       const box = api.$('.timeline', api.el);
       const draw = () => {
         const ord = api.get('ord', start);
-        box.innerHTML = ord.map((id, i) => `<button class="tl ${i === sel ? 'sel' : ''}" data-i="${i}"><span class="tn">${i + 1}</span><span class="te">${EV[id][0]}</span>${api.isNoah ? `<span class="tt">${EV[id][1]}</span>` : `<span class="tlet">${api.sec[id]}</span>`}</button>`).join('');
+        box.innerHTML = ord.map((id, i) => `<button class="tl ${i === sel ? 'sel' : ''}" data-i="${i}"><span class="tn">${i + 1}</span><span class="te">${EV[id][0]}</span>${api.isNoah || api.duo ? `<span class="tt">${EV[id][1]}</span>` : ''}${api.isLauri || api.duo ? `<span class="tlet">${api.sec[id]}</span>` : ''}</button>`).join('');
       };
       box.addEventListener('click', e => {
         const b = e.target.closest('.tl'); if (!b) return; const i = +b.dataset.i;
@@ -195,24 +157,12 @@
         sel = -1; draw();
       });
       api.on(draw); draw();
-      api.answer(api.$('#ans', api.el), 'Das Wort aus Lauris Buchstaben');
-    }
-  };
-
-  // ---------- 19: Emoji-Gleichungen ----------
-  DOORS[19] = {
-    title: 'Weihnachtsmathe', icon: '➗', mode: 'split',
-    intro: `Der Weihnachtsmann hat Mathe-Hausaufgaben verteilt. Jedes Symbol steht für eine Zahl. Jeder von euch hat zwei Gleichungen,
-      und die letzte Aufgabe seht ihr beide. Was kommt heraus?`,
-    render(api) {
-      const eq = api.isNoah ? ['🎅 + 🎅 + 🎅 = 30', '🦌 + 🦌 + 🎅 = 20'] : ['🎄 + 🎄 + 🦌 = 13', '🔔 + 🔔 = 🎅 + 🎄 − 2'];
-      api.el.innerHTML = `<div class="eqs">${eq.map(e => `<div class="eq">${e}</div>`).join('')}<div class="eq final">🎅 + 🦌 × 🎄 − 🔔 = <b>?</b></div></div><div id="ans"></div>`;
-      api.answer(api.$('#ans', api.el), 'Ergebnis');
+      api.answer(api.$('#ans', api.el), 'Das Wort aus den Buchstaben');
     }
   };
 
   // ---------- 20: Weihnachts-Pictionary ----------
-  DOORS[20] = {
+  DOORS.pictionary = {
     title: 'Weihnachts-Pictionary', icon: '🎨', mode: 'split',
     intro: `<b>Noah</b> bekommt geheime Weihnachtswörter und malt sie. <b>Lauri</b> sieht die Zeichnung live und muss raten.
       Drei Wörter, keine Buchstaben malen!`,
@@ -265,7 +215,7 @@
 
   // ---------- 21: Schneemann-Galgenraten ----------
   const SNOW_PARTS = 8;
-  DOORS[21] = {
+  DOORS.hangman = {
     title: 'Der schmelzende Schneemann', icon: '⛄', mode: 'shared',
     intro: `Ratet die gesuchten Wörter Buchstabe für Buchstabe! Aber Vorsicht: Bei jedem falschen Buchstaben scheint die Sonne
       ein bisschen stärker und der Schneemann schmilzt. Nach <b>${SNOW_PARTS} Fehlern</b> ist er weg.`,
@@ -304,9 +254,9 @@
     'Der Frankfurter Weihnachtsmarkt findet rund um den Römerberg statt.',
     'Das Lied „Stille Nacht“ wurde ursprünglich in Deutschland geschrieben.',
     'In Deutschland werden die Geschenke meistens am Morgen des 25. Dezember ausgepackt.'];
-  DOORS[22] = {
+  DOORS.tf = {
     title: 'Navidad oder Weihnachten?', icon: '🇪🇸', mode: 'split',
-    intro: `Frankfurt trifft Alicante! <b>Noah</b> bekommt vier Aussagen über Weihnachten in <b>Spanien</b>, <b>Lauri</b> vier über Weihnachten in <b>Deutschland</b>.
+    intro: `Noahs letzter Tag in Alicante, morgen geht's nach Hause! ✈️ Zum Abschied: Spanien gegen Deutschland. <b>Noah</b> bekommt vier Aussagen über Weihnachten in <b>Spanien</b>, <b>Lauri</b> vier über Weihnachten in <b>Deutschland</b>.
       Entscheidet jeweils: wahr oder falsch? Mit „Prüfen“ erfahrt ihr, wie viele von acht richtig sind.`,
     render(api) {
       api.el.innerHTML = `<div class="tf"></div><p class="center"><button class="btn gold" id="chk">Prüfen</button></p><p class="center" id="res"></p>`;
@@ -330,7 +280,7 @@
 
   // ---------- 23: Tresor des Weihnachtsmanns (Mastermind) ----------
   const MC = { rot: '#e03246', gruen: '#2fae66', blau: '#4a86e8', gold: '#f2c14e', silber: '#c4cad6', lila: '#9b59d0' };
-  DOORS[23] = {
+  DOORS.master = {
     title: 'Der Tresor des Weihnachtsmanns', icon: '🔐', mode: 'split',
     intro: `Der Tresor mit den Geschenken hat ein Kugel-Schloss: <b>4 Kugeln</b>, jede Farbe höchstens einmal. <b>Noah</b> stellt die Kugeln ein,
       aber nur <b>Lauri</b> sieht, was das Schloss antwortet. Ihr habt 10 Versuche.`,
@@ -362,20 +312,17 @@
   };
 
   // ---------- 24: Der Stern ----------
-  DOORS[24] = {
+  DOORS.finale = {
     title: 'Heiligabend: Der Stern', icon: '⭐', mode: 'split',
     intro: `Frohe Weihnachten! 🎄 Nur noch der Stern fehlt auf eurem Baum. Er leuchtet, sobald ihr die Botschaft aus allen Kugeln lest.
-      <b>Lauri</b> sieht alle Kugeln mit ihren Buchstaben, <b>Noah</b> kennt die Reihenfolge der Lichterkette.`,
+      Oben seht ihr alle Kugeln mit ihren Buchstaben, darunter die Reihenfolge der Lichterkette.`,
     render(api) {
       const D = api.D;
-      if (api.isLauri) {
-        const solvedN = n => window.Net.get('solved/' + n, 0) >= 1;
-        api.el.innerHTML = `<div class="orngrid">${[...Array(23).keys()].map(i => { const n = i + 1; return `<div class="og">${api.ornament(n, solvedN(n) ? D.letter[n] : '?', 46)}<div class="small">Nr. ${n}</div></div>`; }).join('')}</div>
-          <p class="small muted center">Kugeln mit „?“ habt ihr noch nicht gefunden. Ihr könnt das Türchen später lösen oder den Buchstaben erraten.</p><div id="ans"></div>`;
-      } else {
-        let k = 0;
-        api.el.innerHTML = `<p class="center small muted">Die Lichterkette: Lest die Kugeln in dieser Reihenfolge. Jede Lücke trennt zwei Wörter.</p><div class="chain24">${D.words.map(len => `<div class="cw24">${[...Array(len)].map(() => `<span class="bulb24">${D.chain[k++]}</span>`).join('')}</div>`).join('')}</div><div id="ans"></div>`;
-      }
+      const solvedN = n => window.Net.get('solved/' + n, 0) >= 1;
+      let k = 0;
+      api.el.innerHTML = `<div class="orngrid">${[...Array(23).keys()].map(i => { const n = i + 1; return `<div class="og">${api.ornament(n, solvedN(n) ? D.letter[n] : '?', 46)}<div class="small">Nr. ${n}</div></div>`; }).join('')}</div>
+        <p class="small muted center">Kugeln mit „?“ habt ihr noch nicht gefunden. Ihr könnt das Türchen später lösen oder den Buchstaben erraten.</p>
+        <p class="center small muted">Die Lichterkette: Lest die Kugeln in dieser Reihenfolge. Jede Lücke trennt zwei Wörter.</p><div class="chain24">${D.words.map(len => `<div class="cw24">${[...Array(len)].map(() => `<span class="bulb24">${D.chain[k++]}</span>`).join('')}</div>`).join('')}</div><div id="ans"></div>`;
       api.answer(api.$('#ans', api.el), 'Die Botschaft');
     }
   };

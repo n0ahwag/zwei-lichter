@@ -84,11 +84,11 @@
       <!-- links Frankfurt -->
       <g fill="#162042">${[[0, 190, 30], [34, 150, 26], [64, 120, 22], [90, 170, 34], [128, 205, 30]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${300 - y}"/>`).join('')}<path d="M64,120 L75,92 L86,120 Z"/></g>
       ${[[40, 165], [70, 140], [100, 190], [70, 200], [44, 220]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="6" fill="#ffd76b" opacity=".7"/>`).join('')}
-      <text x="80" y="330" text-anchor="middle" font-size="12" font-family="Inter" font-weight="700" fill="#cfd8ff">Frankfurt</text>
-      <!-- rechts Alicante -->
-      <g transform="translate(520,300)"><path d="M0,0 Q6,-60 -4,-120" stroke="#3b2a1e" stroke-width="7" fill="none"/>
-        <g fill="#1e6b45"><path d="M-4,-120 Q-40,-130 -62,-104 Q-36,-118 -4,-116Z"/><path d="M-4,-120 Q30,-138 58,-112 Q28,-122 -4,-116Z"/><path d="M-4,-120 Q-20,-150 -50,-150 Q-22,-140 -4,-118Z"/><path d="M-4,-120 Q14,-152 44,-150 Q16,-140 -4,-118Z"/></g></g>
-      <text x="520" y="330" text-anchor="middle" font-size="12" font-family="Inter" font-weight="700" fill="#cfd8ff">Alicante</text>
+      
+      <!-- rechts: Frankfurter Skyline mit Main Tower -->
+      <g fill="#162042">${[[440, 170, 30], [474, 120, 24], [502, 150, 34], [540, 100, 26], [570, 185, 30]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${300 - y}"/>`).join('')}<rect x="550" y="80" width="6" height="20"/><path d="M474,120 L486,104 L498,120 Z"/></g>
+      ${[[480, 140], [510, 170], [546, 130], [520, 210], [580, 220], [452, 200]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="6" fill="#ffd76b" opacity=".7"/>`).join('')}
+      <circle cx="553" cy="78" r="2.5" fill="#ff5a6e" class="tw"/>
       <!-- Boden -->
       <path d="M0,300 Q150,285 300,296 T600,292 V360 H0 Z" fill="#e9f0ff"/>
       <!-- Baum -->

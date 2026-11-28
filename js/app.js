@@ -102,7 +102,7 @@
       <div class="start">
         <div class="logo"><span class="c1">🕯️</span><span class="c2">🕯️</span></div>
         <h1>Zwei Lichter</h1>
-        <div class="sub">Ein Adventskalender für zwei · Lauri &amp; Noah · Frankfurt ✦ Alicante</div>
+        <div class="sub">Ein Adventskalender für zwei · Lauri &amp; Noah · Advent 2026</div>
         <div class="pick">
           <button data-p="p1" class="${S.me === 'p1' ? 'sel' : ''}"><span class="ico">🦌</span><div class="p">Spieler 1</div><div class="n">Noah</div></button>
           <button data-p="p2" class="${S.me === 'p2' ? 'sel' : ''}"><span class="ico">⭐</span><div class="p">Spieler 2</div><div class="n">Lauri</div></button>
@@ -192,7 +192,15 @@
   // Feste, „zufällige“ Anordnung der Türchen wie bei einem echten Kalender
   const LAYOUT = [14, 3, 22, 9, 17, 1, 6, 20, 11, 24, 4, 15, 8, 19, 2, 13, 23, 7, 10, 18, 5, 21, 12, 16];
   const DOORSTYLE = n => ['red', 'green', 'cream', 'blue'][(n * 7) % 4];
-  const ICON = n => (window.DOORS[n] && window.DOORS[n].icon) || '🎁';
+  // Welcher Tag welches Rätsel bekommt. duo = ihr seid zusammen in Frankfurt (ein Gerät reicht)
+  const SCHEDULE = {
+    1: 'wordle', 2: 'kreuz', 3: 'pictionary', 4: 'rezept', 5: 'markt', 6: 'slider', 7: 'glocke', 8: 'quiz',
+    9: 'caesar', 10: 'diff', 11: 'logik', 12: 'maze', 13: 'anagramm', 14: 'rebus', 15: 'master', 16: 'memory', 17: 'tf',
+    18: 'zeit', 19: 'sled', 20: 'wimmel', 21: 'hangman', 22: 'pipes', 23: 'nono', 24: 'finale'
+  };
+  const DUO = n => (n >= 4 && n <= 8) || n >= 18;
+  const PZ = n => window.DOORS[SCHEDULE[n]];
+  const ICON = n => (PZ(n) && PZ(n).icon) || '🎁';
 
   function renderCalendar(soft) {
     runCleanups();
@@ -212,9 +220,9 @@
           ${LAYOUT.map(n => {
             const av = available(n), sv = solved(n), op = Net.get('open/' + n, 0) >= 1;
             const isToday = td === doorDate(n);
-            return `<button class="door ${DOORSTYLE(n)} ${n === 24 ? 'big' : ''} ${av ? 'av' : 'locked'} ${sv ? 'solved' : ''} ${op ? 'opened' : ''} ${isToday ? 'today' : ''}" data-n="${n}" aria-label="Türchen ${n}">
+            return `<button class="door ${DOORSTYLE(n)} ${n === 24 ? 'big' : ''} ${av ? 'av' : 'locked'} ${sv ? 'solved' : ''} ${op ? 'opened' : ''} ${isToday ? 'today' : ''} ${DUO(n) ? 'duo' : ''}" data-n="${n}" aria-label="Türchen ${n}">
               <div class="inside">${sv ? `<div class="orn">${ornament(n, D.letter[n])}</div>` : `<div class="ico">${av ? ICON(n) : '🔒'}</div>`}</div>
-              <div class="leaf"><span class="num">${n}</span>${av ? '' : `<span class="when">${n}.12.</span>`}</div>
+              <div class="leaf">${DUO(n) ? '<span class="duob" title="Zusammen in Frankfurt">🫶</span>' : ''}<span class="num">${n}</span>${av ? '' : `<span class="when">${n}.12.</span>`}</div>
             </button>`;
           }).join('')}
         </div>
@@ -284,7 +292,8 @@
     const api = {
       n, el, me: S.me, other: other(), NAME, D, norm, esc, $, $$,
       isNoah: S.me === 'p1', isLauri: S.me === 'p2',
-      sec: D['d' + n],
+      id: SCHEDULE[n], duo: DUO(n),
+      sec: D.p[SCHEDULE[n]],
       key: k => P + k,
       get: (k, d) => Net.get(P + k, d),
       set: (k, v) => Net.set(P + k, v),
@@ -297,7 +306,7 @@
       cleanup: addCleanup,
       toast, sndOk, sndBad, beep, tone, sndBell, ask, ornament,
       later: (fn, ms) => { const t = setTimeout(fn, ms); addCleanup(() => clearTimeout(t)); return t; },
-      check: v => (D.ans[n] || []).includes(norm(v)),
+      check: v => (D.ans[SCHEDULE[n]] || []).includes(norm(v)),
       // Antwortfeld mit Prüfung; Versuche werden synchronisiert
       answer(box, placeholder = 'Lösung eingeben', label = 'Prüfen') {
         box.innerHTML = `<form class="answer"><input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${placeholder}"><button class="btn gold">${label}</button></form><div class="msg small"></div>`;
@@ -309,7 +318,7 @@
           if (api.check(v)) { sndOk(); api.solve(); }
           else { sndBad(); inp.classList.add('wrong'); setTimeout(() => inp.classList.remove('wrong'), 500); msg.innerHTML = '❌ Das stimmt leider nicht.'; }
         };
-        api.on((k, v) => { if (k === 'try' && v && v.by !== S.me) msg.innerHTML = `${NAME[v.by]} hat „${esc(v.v)}“ probiert ${D.ans[n].includes(norm(v.v)) ? '✅' : '❌'}`; });
+        api.on((k, v) => { if (k === 'try' && v && v.by !== S.me) msg.innerHTML = `${NAME[v.by]} hat „${esc(v.v)}“ probiert ${(D.ans[SCHEDULE[n]] || []).includes(norm(v.v)) ? '✅' : '❌'}`; });
       },
       // Knopf, der erst bei Lösungs-Tipp erscheint
       autoButton(box, label, fn) {
@@ -324,8 +333,8 @@
     runCleanups();
     S.view = 'door'; S.door = n;
     Net.set('at/' + S.me, 't' + n);
-    const Dd = window.DOORS[n];
-    const split = Dd.mode === 'split';
+    const Dd = PZ(n);
+    const duo = DUO(n), split = Dd.mode === 'split' && !duo;
     app.innerHTML = `${topbar(true)}
       <div class="door-page">
         <div class="door-head">
@@ -334,7 +343,9 @@
         </div>
         <div class="partnerbar" id="pbar"></div>
         <div class="card story">${Dd.intro}</div>
-        <div class="mode ${split ? 'split' : 'shared'}">${split
+        <div class="mode ${duo ? 'duo' : split ? 'split' : 'shared'}">${duo
+          ? `🫶 <b>Zusammen in Frankfurt:</b> Ihr sitzt nebeneinander, ein Gerät reicht. Internet braucht ihr dafür nicht unbedingt.`
+          : split
           ? `🔐 <b>Geteilte Infos:</b> Du siehst als <b>${NAME[S.me]}</b> etwas anderes als ${NAME[other()]}. Redet miteinander!`
           : `👀 <b>Gemeinsam:</b> Ihr seht beide dasselbe, live synchronisiert.`}</div>
         <div class="card puzzle" id="pz"></div>
@@ -359,7 +370,7 @@
 
   function refreshHints() {
     const box = $('#hints'); if (!box) return;
-    const n = S.door, lvl = Net.get('hint/' + n, 0), H = D.hints[n] || [];
+    const n = S.door, lvl = Net.get('hint/' + n, 0), H = D.hints[SCHEDULE[n]] || [];
     const labels = ['Tipp 1', 'Tipp 2', 'Lösung'];
     let s = `<div class="card hints"><h3>💡 Tipps</h3><p class="small muted" style="margin-top:0">Tipps seht ihr beide. Erst probieren, dann nachschauen!</p>`;
     for (let i = 0; i < lvl && i < 3; i++) s += `<div class="hint ${i === 2 ? 'sol' : ''}"><div class="lbl">${labels[i]}</div>${H[i]}</div>`;
@@ -410,7 +421,7 @@
       <div class="finale">
         <div class="fin-scene">${window.Figures ? window.Figures.finale() : ''}</div>
         <h1 class="fin-title">${words.map((w, i) => `<span class="w" style="animation-delay:${1 + i * 0.6}s">${w}</span>`).join(' ')}</h1>
-        <p class="fin-sub">24 Türchen, 23 Kugeln, ein leuchtender Stern und zwei Lichter, die sich über 1.500 Kilometer hinweg finden. ✨</p>
+        <p class="fin-sub">24 Türchen, 23 Kugeln und ein leuchtender Stern. Zwei Lichter, die den ganzen Herbst über 1.500 Kilometer hinweg füreinander geleuchtet haben und jetzt endlich wieder zusammen in Frankfurt sind. ✨</p>
         ${window.NACHRICHT && window.NACHRICHT.trim() ? `<div class="card letter">${esc(window.NACHRICHT).replace(/\n/g, '<br>')}</div>` : ''}
         <div class="fin-tree">${treeSVG(true)}</div>
         <button class="btn gold" id="again">Zurück zum Kalender</button>
