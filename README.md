@@ -2,7 +2,7 @@
 
 Ein Adventskalender für zwei: für Lauri & Noah, Advent 2026.
 
-24 Türchen, hinter jedem ein anderes Rätsel: Wordle, Kreuzworträtsel, Sudoku, Labyrinth, Memory, Pictionary und vieles mehr.
+24 Türchen, hinter jedem ein anderes Rätsel: Wordle, Kreuzworträtsel, Labyrinth, Memory, Pictionary, Buzzer-Quiz, Weihnachtsmarkt-Bingo und vieles mehr.
 Jedes gelöste Türchen hängt eine Kugel mit einem Buchstaben an euren Baum. An Heiligabend ergeben alle Kugeln zusammen eine Botschaft.
 
 ## So spielt ihr
